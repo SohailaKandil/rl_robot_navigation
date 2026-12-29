@@ -143,23 +143,18 @@ class NavigationEngine(gym.Env):
         Executes one timestep in the environment.
         Returns: observation, reward, terminated, truncated, info (Gym standard)
         """
-        # 1. Process Robot Action
-        action_space = {0: 'RIGHT', 1: 'LEFT', 2: 'FORWARD', 3: 'SPRINT'}
-        act_str = action_space.get(action, 'FORWARD')
+        # Each action changes the heading, then the robot moves forward along it.
+        yaw_changes = np.deg2rad((-50, -30, -10, 0, 10, 30, 50))
+        if not self.action_space.contains(action):
+            raise ValueError(f"Invalid action {action}; expected an integer from 0 to {self.action_size - 1}.")
 
-        if act_str == 'LEFT':
-            self.robot.orient += np.pi / 2
-        elif act_str == 'RIGHT':
-            self.robot.orient -= np.pi / 2
-        elif act_str == 'FORWARD':
-            self.robot.move(config.robot_vel_scale * np.cos(self.robot.orient),
-                            config.robot_vel_scale * np.sin(self.robot.orient))
-        elif act_str == 'SPRINT':
-            self.robot.move(2 * config.robot_vel_scale * np.cos(self.robot.orient),
-                            2 * config.robot_vel_scale * np.sin(self.robot.orient))
+        self.robot.orient += yaw_changes[action]
 
         # Normalize orientation
         self.robot.orient = (self.robot.orient + np.pi) % (2 * np.pi) - np.pi
+
+        self.robot.move(config.robot_vel_scale * np.cos(self.robot.orient),
+                        config.robot_vel_scale * np.sin(self.robot.orient))
 
         # 2. Move dynamic obstacles
         if self.moving_creature:
@@ -341,3 +336,30 @@ class NavigationEngine(gym.Env):
 
         pygame.display.update()
         return np.transpose(np.array(pygame.surfarray.pixels3d(self.screen)), axes=(1, 0, 2))
+
+"""
+robot = VelRobot(0.5, 0.5)
+env_map = Map()
+env = NavigationEngine(robot=robot, env_map=env_map)
+clock = pygame.time.Clock()
+
+env.reset()
+print(env.get_lidar_data())
+
+while True:
+    env.render()
+    observation, reward, terminated, truncated, info = env.step(2)  # Random action for demonstration
+    clock.tick(30)
+
+    print("observation:", observation)
+    print("reward:", reward)
+    if terminated or truncated:
+        print("Episode ended:", info)
+        break
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            exit()
+
+"""

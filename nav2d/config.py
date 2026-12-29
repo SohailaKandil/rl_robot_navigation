@@ -46,7 +46,7 @@ reward_sensitive = 1.0
 # ==========================================
 # Observation: [robot_x, robot_y, goal_x, goal_y, lidar_ray_1 ... lidar_ray_N]
 observation_size = 3 + lidar_num_rays
-action_size = 4  # 0: RIGHT, 1: LEFT, 2: FORWARD, 3: SPRINT
+action_size = 7  # Yaw changes per step: -50, -30, -10, 0, 10, 30, 50 degrees
 
 # ==========================================
 # DQN Hyperparameters

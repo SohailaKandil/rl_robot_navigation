@@ -2,7 +2,6 @@ import random
 from collections import deque, namedtuple
 import numpy as np
 import tensorflow as tf
-
 from nav2d import config
 from nav2d.base_agent import BaseAgent
 
